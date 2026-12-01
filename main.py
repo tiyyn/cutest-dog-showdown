@@ -13,8 +13,11 @@
 # message instead of submitting an entry the gate would refuse.
 #
 # Standard library only, no network. Usage:
-#   python3 main.py --output out
+#   python3 main.py [--output out]
+# With no arguments it writes to MAKEFUN_OUTPUT_DIR, or /output when
+# that is unset, which is how the grader runs it: python3 -P -s main.py
 import argparse
+import os
 import struct
 import sys
 from pathlib import Path
@@ -93,12 +96,12 @@ def build_entry(output_dir):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Write the dog portrait out as entry.png.")
-    parser.add_argument("--output", default="out",
-                        help="folder to write entry.png into")
+    parser.add_argument("--output", default=None,
+                        help="folder to write entry.png into; without it, MAKEFUN_OUTPUT_DIR, else /output")
     args = parser.parse_args(argv)
     if not SOURCE_PICTURE.exists():
         fail(f"missing picture file {SOURCE_PICTURE.name}")
-    build_entry(Path(args.output))
+    build_entry(Path(args.output or os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"))
     return 0
 
 
